@@ -1,1 +1,0 @@
-- [tooktak 프로젝트 보안 감사 결과](project_tooktak_security.md) — 2026-04-06 감사: XSS(esc 누락), Firebase 키 노출, switchRole 권한 상승, CSP 미설정 등 13건 발견
