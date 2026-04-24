@@ -1,0 +1,12 @@
+# Claude Code 내부 데이터 (대용량/민감 파일)
+.claude/.credentials.json
+.claude/backups/
+.claude/cache/
+.claude/file-history/
+.claude/projects/
+
+# Node
+node_modules/
+
+# Firebase
+.firebase/
