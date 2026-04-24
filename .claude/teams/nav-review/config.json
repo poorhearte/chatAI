@@ -1,0 +1,19 @@
+{
+  "name": "nav-review",
+  "description": "PC PWA 뒤로/앞으로 내비게이션 버튼 코드 검토",
+  "createdAt": 1775722246582,
+  "leadAgentId": "team-lead@nav-review",
+  "leadSessionId": "bf97dd9c-b938-4fbb-93d7-0253ebd8e538",
+  "members": [
+    {
+      "agentId": "team-lead@nav-review",
+      "name": "team-lead",
+      "agentType": "team-lead",
+      "model": "claude-opus-4-6[1m]",
+      "joinedAt": 1775722246582,
+      "tmuxPaneId": "",
+      "cwd": "c:\\Users\\kateb\\tooktak",
+      "subscriptions": []
+    }
+  ]
+}

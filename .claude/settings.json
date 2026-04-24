@@ -1,0 +1,31 @@
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "model": "claude-sonnet-4-6",
+  "effortLevel": "medium",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '[HOOK] 코드 파일 수정 감지 → 반드시 유저에게 한국어로 team-orchestrator 실행 여부를 물어보고 승인 받은 후에만 진행할 것. 승인 없이 수정 금지.'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.claude/hooks/html-css-reminder.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

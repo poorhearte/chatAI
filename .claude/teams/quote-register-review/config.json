@@ -1,0 +1,19 @@
+{
+  "name": "quote-register-review",
+  "description": "견적접수 등록 기능 코드 검토 - admin.html 버튼, admin.js 함수, server.js 엔드포인트",
+  "createdAt": 1776996590681,
+  "leadAgentId": "team-lead@quote-register-review",
+  "leadSessionId": "369eaba1-ed00-4832-bb98-d825f4f2c971",
+  "members": [
+    {
+      "agentId": "team-lead@quote-register-review",
+      "name": "team-lead",
+      "agentType": "team-lead",
+      "model": "claude-sonnet-4-6",
+      "joinedAt": 1776996590682,
+      "tmuxPaneId": "",
+      "cwd": "C:\\Users\\kateb\\시스템행거_AI_상담원_루마네\\시스템행거 AI 루마네",
+      "subscriptions": []
+    }
+  ]
+}

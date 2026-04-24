@@ -1,0 +1,13 @@
+{
+  "name": "tooktak-supabase-migration",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dry-run": "node 03_migrate_data.js --dry-run",
+    "migrate": "node 03_migrate_data.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.46.0",
+    "firebase-admin": "^13.0.0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "chat-css-review",
+  "description": "chat.html 데스크탑 폰 프레임 CSS 변경사항 검토",
+  "createdAt": 1775542675552,
+  "leadAgentId": "team-lead@chat-css-review",
+  "leadSessionId": "087b48ea-c88d-4fe0-b8b5-1724ee7f3374",
+  "members": [
+    {
+      "agentId": "team-lead@chat-css-review",
+      "name": "team-lead",
+      "agentType": "team-lead",
+      "model": "claude-opus-4-6[1m]",
+      "joinedAt": 1775542675552,
+      "tmuxPaneId": "",
+      "cwd": "c:\\Users\\kateb\\시스템행거_AI_상담원_루마네",
+      "subscriptions": []
+    }
+  ]
+}

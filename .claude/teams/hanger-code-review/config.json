@@ -1,0 +1,19 @@
+{
+  "name": "hanger-code-review",
+  "description": "발주허브 앱 종합 코드 리뷰 팀",
+  "createdAt": 1775520562987,
+  "leadAgentId": "team-lead@hanger-code-review",
+  "leadSessionId": "1e9155ed-ccf9-4c7f-a260-12a5ad930953",
+  "members": [
+    {
+      "agentId": "team-lead@hanger-code-review",
+      "name": "team-lead",
+      "agentType": "orchestrator",
+      "model": "claude-opus-4-6[1m]",
+      "joinedAt": 1775520562987,
+      "tmuxPaneId": "",
+      "cwd": "c:\\Users\\kateb\\hanger-deploy",
+      "subscriptions": []
+    }
+  ]
+}

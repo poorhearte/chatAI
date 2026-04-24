@@ -1,0 +1,19 @@
+{
+  "name": "tooktak-flash-review",
+  "description": "tooktak PWA Flash 시스템 v58 코드 검토 - 4개 전문 에이전트 병렬 분석",
+  "createdAt": 1776046010876,
+  "leadAgentId": "team-lead@tooktak-flash-review",
+  "leadSessionId": "bf97dd9c-b938-4fbb-93d7-0253ebd8e538",
+  "members": [
+    {
+      "agentId": "team-lead@tooktak-flash-review",
+      "name": "team-lead",
+      "agentType": "team-lead",
+      "model": "claude-opus-4-6[1m]",
+      "joinedAt": 1776046010876,
+      "tmuxPaneId": "",
+      "cwd": "c:\\Users\\kateb\\tooktak",
+      "subscriptions": []
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>툭탁 Firebase 관리</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 32px 36px;
+      max-width: 620px;
+      width: 100%;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+    }
+    .logo { font-size: 26px; font-weight: 800; color: #2563eb; margin-bottom: 2px; }
+    .subtitle { font-size: 13px; color: #64748b; margin-bottom: 24px; }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+      margin-top: 22px;
+    }
+    .section-title:first-of-type { margin-top: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .bm-btn {
+      display: block;
+      padding: 13px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      cursor: grab;
+      transition: opacity 0.15s, transform 0.1s;
+      border: 1.5px solid transparent;
+      user-select: none;
+      line-height: 1.3;
+    }
+    .bm-btn:hover { opacity: 0.82; transform: translateY(-1px); }
+    .bm-btn .label { display: block; font-size: 10px; font-weight: 500; margin-top: 2px; opacity: 0.65; }
+    /* 작업 status */
+    .c-open     { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+    .c-assigned { background: #f5f3ff; color: #7c3aed; border-color: #ddd6fe; }
+    .c-done     { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+    .c-cancel   { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    /* 정산 */
+    .c-pending   { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .c-sent      { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .c-disputed  { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .c-confirmed { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    /* 바로가기 링크 */
+    .nav-btn {
+      display: block;
+      padding: 11px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      background: #f8fafc;
+      color: #334155;
+      border: 1.5px solid #e2e8f0;
+      transition: background 0.15s;
+    }
+    .nav-btn:hover { background: #f1f5f9; }
+    .nav-btn .label { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; color: #94a3b8; }
+    .drag-hint { text-align:center; font-size:11px; color:#94a3b8; margin-top:8px; }
+    .divider { border: none; border-top: 1px solid #f1f5f9; margin: 18px 0; }
+    .tip {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+      padding: 9px 13px;
+      border-radius: 0 8px 8px 0;
+      font-size: 12px;
+      color: #15803d;
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">🔧 툭탁 Firebase 관리</div>
+  <div class="subtitle">북마크 바로 드래그해서 저장하세요</div>
+
+  <!-- 작업 status 필터 -->
+  <div class="section-title">📋 작업 상태 필터 (jobs)</div>
+  <div class="grid-2">
+    <a class="bm-btn c-open" href="javascript:(function(){var FIELD='status';var S='OPEN';(async function(){var w=function(n){return new Promise(function(r){setTimeout(r,n)})};var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;var fb=document.querySelector('button[aria-label=%22문서 필터 열기%22]');if(!fb){document.querySelectorAll('mat-icon').forEach(function(ic){var t=ic.textContent.trim();if(t==='filter_list'||t==='filter_drama')fb=ic.closest('button');});}if(!fb){alert('컬렉션을 선택하고 실행하세요!');return;}fb.click();await w(800);var panelOpen=!!Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(!panelOpen){alert('필터 패널이 열리지 않았어요. 다시 시도하세요.');return;}var fi=document.querySelector('input[placeholder=%22필드 입력%22]');if(fi&&fi.value!==FIELD){fi.focus();setter.call(fi,FIELD);fi.dispatchEvent(new Event('input',{bubbles:true}));await w(600);}var cp=Array.from(document.querySelectorAll('mat-expansion-panel-header')).find(function(p){return p.textContent.includes('조건');});if(cp&&cp.getAttribute('aria-expanded')==='false'){cp.click();await w(500);}var ms=document.querySelector('mat-select');if(ms&&!ms.textContent.includes('다음과 같음')){ms.focus();ms.dispatchEvent(new KeyboardEvent('keydown',{key:' ',keyCode:32,code:'Space',bubbles:true,cancelable:true}));await w(500);var eq=Array.from(document.querySelectorAll('mat-option')).find(function(o){return o.textContent.includes('다음과 같음');});if(eq)eq.click();await w(500);}var vi=null;if(cp){var ep=cp.parentElement;vi=Array.from(ep.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden';}).pop();}if(!vi){vi=Array.from(document.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden'&&i.type!=='search'&&(i.getAttribute('placeholder')||'').indexOf('검색')===-1;}).pop();}if(vi){vi.focus();setter.call(vi,S);vi.dispatchEvent(new Event('input',{bubbles:true}));}await w(300);var ab=Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(ab)ab.click();})();})();">
+      📋 배정대기
+      <span class="label">OPEN</span>
+    </a>
+    <a class="bm-btn c-assigned" href="javascript:(function(){var FIELD='status';var S='ASSIGNED';(async function(){var w=function(n){return new Promise(function(r){setTimeout(r,n)})};var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;var fb=document.querySelector('button[aria-label=%22문서 필터 열기%22]');if(!fb){document.querySelectorAll('mat-icon').forEach(function(ic){var t=ic.textContent.trim();if(t==='filter_list'||t==='filter_drama')fb=ic.closest('button');});}if(!fb){alert('컬렉션을 선택하고 실행하세요!');return;}fb.click();await w(800);var panelOpen=!!Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(!panelOpen){alert('필터 패널이 열리지 않았어요. 다시 시도하세요.');return;}var fi=document.querySelector('input[placeholder=%22필드 입력%22]');if(fi&&fi.value!==FIELD){fi.focus();setter.call(fi,FIELD);fi.dispatchEvent(new Event('input',{bubbles:true}));await w(600);}var cp=Array.from(document.querySelectorAll('mat-expansion-panel-header')).find(function(p){return p.textContent.includes('조건');});if(cp&&cp.getAttribute('aria-expanded')==='false'){cp.click();await w(500);}var ms=document.querySelector('mat-select');if(ms&&!ms.textContent.includes('다음과 같음')){ms.focus();ms.dispatchEvent(new KeyboardEvent('keydown',{key:' ',keyCode:32,code:'Space',bubbles:true,cancelable:true}));await w(500);var eq=Array.from(document.querySelectorAll('mat-option')).find(function(o){return o.textContent.includes('다음과 같음');});if(eq)eq.click();await w(500);}var vi=null;if(cp){var ep=cp.parentElement;vi=Array.from(ep.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden';}).pop();}if(!vi){vi=Array.from(document.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden'&&i.type!=='search'&&(i.getAttribute('placeholder')||'').indexOf('검색')===-1;}).pop();}if(vi){vi.focus();setter.call(vi,S);vi.dispatchEvent(new Event('input',{bubbles:true}));}await w(300);var ab=Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(ab)ab.click();})();})();">
+      🔨 배정완료
+      <span class="label">ASSIGNED</span>
+    </a>
+    <a class="bm-btn c-done" href="javascript:(function(){var FIELD='status';var S='DONE';(async function(){var w=function(n){return new Promise(function(r){setTimeout(r,n)})};var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;var fb=document.querySelector('button[aria-label=%22문서 필터 열기%22]');if(!fb){document.querySelectorAll('mat-icon').forEach(function(ic){var t=ic.textContent.trim();if(t==='filter_list'||t==='filter_drama')fb=ic.closest('button');});}if(!fb){alert('컬렉션을 선택하고 실행하세요!');return;}fb.click();await w(800);var panelOpen=!!Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(!panelOpen){alert('필터 패널이 열리지 않았어요. 다시 시도하세요.');return;}var fi=document.querySelector('input[placeholder=%22필드 입력%22]');if(fi&&fi.value!==FIELD){fi.focus();setter.call(fi,FIELD);fi.dispatchEvent(new Event('input',{bubbles:true}));await w(600);}var cp=Array.from(document.querySelectorAll('mat-expansion-panel-header')).find(function(p){return p.textContent.includes('조건');});if(cp&&cp.getAttribute('aria-expanded')==='false'){cp.click();await w(500);}var ms=document.querySelector('mat-select');if(ms&&!ms.textContent.includes('다음과 같음')){ms.focus();ms.dispatchEvent(new KeyboardEvent('keydown',{key:' ',keyCode:32,code:'Space',bubbles:true,cancelable:true}));await w(500);var eq=Array.from(document.querySelectorAll('mat-option')).find(function(o){return o.textContent.includes('다음과 같음');});if(eq)eq.click();await w(500);}var vi=null;if(cp){var ep=cp.parentElement;vi=Array.from(ep.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden';}).pop();}if(!vi){vi=Array.from(document.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden'&&i.type!=='search'&&(i.getAttribute('placeholder')||'').indexOf('검색')===-1;}).pop();}if(vi){vi.focus();setter.call(vi,S);vi.dispatchEvent(new Event('input',{bubbles:true}));}await w(300);var ab=Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(ab)ab.click();})();})();">
+      ✅ 시공완료
+      <span class="label">DONE</span>
+    </a>
+    <a class="bm-btn c-cancel" href="javascript:(function(){var FIELD='status';var S='CANCELLED';(async function(){var w=function(n){return new Promise(function(r){setTimeout(r,n)})};var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;var fb=document.querySelector('button[aria-label=%22문서 필터 열기%22]');if(!fb){document.querySelectorAll('mat-icon').forEach(function(ic){var t=ic.textContent.trim();if(t==='filter_list'||t==='filter_drama')fb=ic.closest('button');});}if(!fb){alert('컬렉션을 선택하고 실행하세요!');return;}fb.click();await w(800);var panelOpen=!!Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(!panelOpen){alert('필터 패널이 열리지 않았어요. 다시 시도하세요.');return;}var fi=document.querySelector('input[placeholder=%22필드 입력%22]');if(fi&&fi.value!==FIELD){fi.focus();setter.call(fi,FIELD);fi.dispatchEvent(new Event('input',{bubbles:true}));await w(600);}var cp=Array.from(document.querySelectorAll('mat-expansion-panel-header')).find(function(p){return p.textContent.includes('조건');});if(cp&&cp.getAttribute('aria-expanded')==='false'){cp.click();await w(500);}var ms=document.querySelector('mat-select');if(ms&&!ms.textContent.includes('다음과 같음')){ms.focus();ms.dispatchEvent(new KeyboardEvent('keydown',{key:' ',keyCode:32,code:'Space',bubbles:true,cancelable:true}));await w(500);var eq=Array.from(document.querySelectorAll('mat-option')).find(function(o){return o.textContent.includes('다음과 같음');});if(eq)eq.click();await w(500);}var vi=null;if(cp){var ep=cp.parentElement;vi=Array.from(ep.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden';}).pop();}if(!vi){vi=Array.from(document.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden'&&i.type!=='search'&&(i.getAttribute('placeholder')||'').indexOf('검색')===-1;}).pop();}if(vi){vi.focus();setter.call(vi,S);vi.dispatchEvent(new Event('input',{bubbles:true}));}await w(300);var ab=Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(ab)ab.click();})();})();">
+      ❌ 취소됨
+      <span class="label">CANCELLED</span>
+    </a>
+  </div>
+  <p class="drag-hint">☝️ jobs 컬렉션 열고 클릭하세요</p>
+
+  <div class="divider"></div>
+
+  <!-- 정산 필터 -->
+  <div class="section-title">💰 정산 상태 필터 (jobs › settlementStatus)</div>
+  <div class="grid-2">
+    <a class="bm-btn c-pending" href="javascript:(function(){var FIELD='settlementStatus';var S='pending';(async function(){var w=function(n){return new Promise(function(r){setTimeout(r,n)})};var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;var fb=document.querySelector('button[aria-label=%22문서 필터 열기%22]');if(!fb){document.querySelectorAll('mat-icon').forEach(function(ic){var t=ic.textContent.trim();if(t==='filter_list'||t==='filter_drama')fb=ic.closest('button');});}if(!fb){alert('jobs 컬렉션을 선택하고 실행하세요!');return;}fb.click();await w(800);var panelOpen=!!Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(!panelOpen){alert('필터 패널이 열리지 않았어요. 다시 시도하세요.');return;}var fi=document.querySelector('input[placeholder=%22필드 입력%22]');if(fi&&fi.value!==FIELD){fi.focus();setter.call(fi,FIELD);fi.dispatchEvent(new Event('input',{bubbles:true}));await w(600);}var cp=Array.from(document.querySelectorAll('mat-expansion-panel-header')).find(function(p){return p.textContent.includes('조건');});if(cp&&cp.getAttribute('aria-expanded')==='false'){cp.click();await w(500);}var ms=document.querySelector('mat-select');if(ms&&!ms.textContent.includes('다음과 같음')){ms.focus();ms.dispatchEvent(new KeyboardEvent('keydown',{key:' ',keyCode:32,code:'Space',bubbles:true,cancelable:true}));await w(500);var eq=Array.from(document.querySelectorAll('mat-option')).find(function(o){return o.textContent.includes('다음과 같음');});if(eq)eq.click();await w(500);}var vi=null;if(cp){var ep=cp.parentElement;vi=Array.from(ep.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden';}).pop();}if(!vi){vi=Array.from(document.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden'&&i.type!=='search'&&(i.getAttribute('placeholder')||'').indexOf('검색')===-1;}).pop();}if(vi){vi.focus();setter.call(vi,S);vi.dispatchEvent(new Event('input',{bubbles:true}));}await w(300);var ab=Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(ab)ab.click();})();})();">
+      ⏳ 정산대기
+      <span class="label">pending</span>
+    </a>
+    <a class="bm-btn c-sent" href="javascript:(function(){var FIELD='settlementStatus';var S='sent';(async function(){var w=function(n){return new Promise(function(r){setTimeout(r,n)})};var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;var fb=document.querySelector('button[aria-label=%22문서 필터 열기%22]');if(!fb){document.querySelectorAll('mat-icon').forEach(function(ic){var t=ic.textContent.trim();if(t==='filter_list'||t==='filter_drama')fb=ic.closest('button');});}if(!fb){alert('jobs 컬렉션을 선택하고 실행하세요!');return;}fb.click();await w(800);var panelOpen=!!Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(!panelOpen){alert('필터 패널이 열리지 않았어요. 다시 시도하세요.');return;}var fi=document.querySelector('input[placeholder=%22필드 입력%22]');if(fi&&fi.value!==FIELD){fi.focus();setter.call(fi,FIELD);fi.dispatchEvent(new Event('input',{bubbles:true}));await w(600);}var cp=Array.from(document.querySelectorAll('mat-expansion-panel-header')).find(function(p){return p.textContent.includes('조건');});if(cp&&cp.getAttribute('aria-expanded')==='false'){cp.click();await w(500);}var ms=document.querySelector('mat-select');if(ms&&!ms.textContent.includes('다음과 같음')){ms.focus();ms.dispatchEvent(new KeyboardEvent('keydown',{key:' ',keyCode:32,code:'Space',bubbles:true,cancelable:true}));await w(500);var eq=Array.from(document.querySelectorAll('mat-option')).find(function(o){return o.textContent.includes('다음과 같음');});if(eq)eq.click();await w(500);}var vi=null;if(cp){var ep=cp.parentElement;vi=Array.from(ep.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden';}).pop();}if(!vi){vi=Array.from(document.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden'&&i.type!=='search'&&(i.getAttribute('placeholder')||'').indexOf('검색')===-1;}).pop();}if(vi){vi.focus();setter.call(vi,S);vi.dispatchEvent(new Event('input',{bubbles:true}));}await w(300);var ab=Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(ab)ab.click();})();})();">
+      💸 송금완료
+      <span class="label">sent</span>
+    </a>
+    <a class="bm-btn c-disputed" href="javascript:(function(){var FIELD='settlementStatus';var S='disputed';(async function(){var w=function(n){return new Promise(function(r){setTimeout(r,n)})};var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;var fb=document.querySelector('button[aria-label=%22문서 필터 열기%22]');if(!fb){document.querySelectorAll('mat-icon').forEach(function(ic){var t=ic.textContent.trim();if(t==='filter_list'||t==='filter_drama')fb=ic.closest('button');});}if(!fb){alert('jobs 컬렉션을 선택하고 실행하세요!');return;}fb.click();await w(800);var panelOpen=!!Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(!panelOpen){alert('필터 패널이 열리지 않았어요. 다시 시도하세요.');return;}var fi=document.querySelector('input[placeholder=%22필드 입력%22]');if(fi&&fi.value!==FIELD){fi.focus();setter.call(fi,FIELD);fi.dispatchEvent(new Event('input',{bubbles:true}));await w(600);}var cp=Array.from(document.querySelectorAll('mat-expansion-panel-header')).find(function(p){return p.textContent.includes('조건');});if(cp&&cp.getAttribute('aria-expanded')==='false'){cp.click();await w(500);}var ms=document.querySelector('mat-select');if(ms&&!ms.textContent.includes('다음과 같음')){ms.focus();ms.dispatchEvent(new KeyboardEvent('keydown',{key:' ',keyCode:32,code:'Space',bubbles:true,cancelable:true}));await w(500);var eq=Array.from(document.querySelectorAll('mat-option')).find(function(o){return o.textContent.includes('다음과 같음');});if(eq)eq.click();await w(500);}var vi=null;if(cp){var ep=cp.parentElement;vi=Array.from(ep.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden';}).pop();}if(!vi){vi=Array.from(document.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden'&&i.type!=='search'&&(i.getAttribute('placeholder')||'').indexOf('검색')===-1;}).pop();}if(vi){vi.focus();setter.call(vi,S);vi.dispatchEvent(new Event('input',{bubbles:true}));}await w(300);var ab=Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(ab)ab.click();})();})();">
+      ⚠️ 이견있음
+      <span class="label">disputed</span>
+    </a>
+    <a class="bm-btn c-confirmed" href="javascript:(function(){var FIELD='settlementStatus';var S='confirmed';(async function(){var w=function(n){return new Promise(function(r){setTimeout(r,n)})};var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set;var fb=document.querySelector('button[aria-label=%22문서 필터 열기%22]');if(!fb){document.querySelectorAll('mat-icon').forEach(function(ic){var t=ic.textContent.trim();if(t==='filter_list'||t==='filter_drama')fb=ic.closest('button');});}if(!fb){alert('jobs 컬렉션을 선택하고 실행하세요!');return;}fb.click();await w(800);var panelOpen=!!Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(!panelOpen){alert('필터 패널이 열리지 않았어요. 다시 시도하세요.');return;}var fi=document.querySelector('input[placeholder=%22필드 입력%22]');if(fi&&fi.value!==FIELD){fi.focus();setter.call(fi,FIELD);fi.dispatchEvent(new Event('input',{bubbles:true}));await w(600);}var cp=Array.from(document.querySelectorAll('mat-expansion-panel-header')).find(function(p){return p.textContent.includes('조건');});if(cp&&cp.getAttribute('aria-expanded')==='false'){cp.click();await w(500);}var ms=document.querySelector('mat-select');if(ms&&!ms.textContent.includes('다음과 같음')){ms.focus();ms.dispatchEvent(new KeyboardEvent('keydown',{key:' ',keyCode:32,code:'Space',bubbles:true,cancelable:true}));await w(500);var eq=Array.from(document.querySelectorAll('mat-option')).find(function(o){return o.textContent.includes('다음과 같음');});if(eq)eq.click();await w(500);}var vi=null;if(cp){var ep=cp.parentElement;vi=Array.from(ep.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden';}).pop();}if(!vi){vi=Array.from(document.querySelectorAll('input')).filter(function(i){return i.offsetParent!==null&&i.type!=='hidden'&&i.type!=='search'&&(i.getAttribute('placeholder')||'').indexOf('검색')===-1;}).pop();}if(vi){vi.focus();setter.call(vi,S);vi.dispatchEvent(new Event('input',{bubbles:true}));}await w(300);var ab=Array.from(document.querySelectorAll('button')).find(function(b){return b.textContent.trim()==='적용';});if(ab)ab.click();})();})();">
+      ✅ 정산완료
+      <span class="label">confirmed</span>
+    </a>
+  </div>
+  <p class="drag-hint">☝️ jobs 컬렉션 열고 클릭하세요</p>
+
+  <div class="divider"></div>
+
+  <!-- 컬렉션 바로가기 -->
+  <div class="section-title">🗂️ 컬렉션 바로가기</div>
+  <div class="grid-3">
+    <a class="nav-btn" href="https://console.firebase.google.com/u/0/project/tooktakproject/firestore/databases/-default-/data/~2Fjobs" target="_blank">
+      💼 jobs
+      <span class="label">시공 작업</span>
+    </a>
+    <a class="nav-btn" href="https://console.firebase.google.com/u/0/project/tooktakproject/firestore/databases/-default-/data/~2FjobHistories" target="_blank">
+      📜 jobHistories
+      <span class="label">작업 이력</span>
+    </a>
+    <a class="nav-btn" href="https://console.firebase.google.com/u/0/project/tooktakproject/firestore/databases/-default-/data/~2Fusers" target="_blank">
+      👥 users
+      <span class="label">사용자</span>
+    </a>
+    <a class="nav-btn" href="https://console.firebase.google.com/u/0/project/tooktakproject/firestore/databases/-default-/data/~2FapplicantChats" target="_blank">
+      💬 채팅
+      <span class="label">applicantChats</span>
+    </a>
+    <a class="nav-btn" href="https://console.firebase.google.com/u/0/project/tooktakproject/firestore/databases/-default-/data/~2Fnotifications" target="_blank">
+      🔔 알림
+      <span class="label">notifications</span>
+    </a>
+    <a class="nav-btn" href="https://console.firebase.google.com/u/0/project/tooktakproject/firestore/databases/-default-/data/~2Fhanger_data" target="_blank">
+      🪝 행거
+      <span class="label">hanger_data</span>
+    </a>
+  </div>
+  <p class="drag-hint">☝️ 클릭하면 바로 해당 컬렉션으로 이동</p>
+
+  <div class="tip">
+    💡 필터 북마크는 북마크 바로 드래그 · 바로가기는 클릭하면 바로 이동해요
+  </div>
+</div>
+
+</body>
+</html>

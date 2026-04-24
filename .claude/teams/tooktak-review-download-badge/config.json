@@ -1,0 +1,19 @@
+{
+  "name": "tooktak-review-download-badge",
+  "description": "downloadJobFile iOS PWA 수정 및 refreshNotifBadge 배지 변경 코드 검토",
+  "createdAt": 1776223863804,
+  "leadAgentId": "team-lead@tooktak-review-download-badge",
+  "leadSessionId": "bf97dd9c-b938-4fbb-93d7-0253ebd8e538",
+  "members": [
+    {
+      "agentId": "team-lead@tooktak-review-download-badge",
+      "name": "team-lead",
+      "agentType": "team-lead",
+      "model": "claude-opus-4-6[1m]",
+      "joinedAt": 1776223863804,
+      "tmuxPaneId": "",
+      "cwd": "c:\\Users\\kateb\\tooktak",
+      "subscriptions": []
+    }
+  ]
+}

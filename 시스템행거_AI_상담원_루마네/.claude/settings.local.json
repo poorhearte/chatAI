@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ':*)",
+      "Bash(python3 -c ':*)",
+      "Bash(where python:*)",
+      "Bash(py -3 --version)",
+      "Read(//c/Users/kateb/상담AI//**)",
+      "Read(//c/Users/kateb/상담AI/**)",
+      "Bash(powershell -Command ':*)",
+      "Bash(iconv -f utf-8 -t utf-8)",
+      "Bash(powershell.exe -Command '& {:*)",
+      "Bash(npm install:*)",
+      "Bash(node -e ':*)",
+      "Bash(start msedge:*)"
+    ]
+  }
+}
